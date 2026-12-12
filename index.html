@@ -274,13 +274,13 @@ $('prep').onclick=()=>{const c='#'+myCL().c.toString(16).padStart(6,'0'),d=docum
  blip(300,90,.2,.25);noise(.45,700,.4);for(let i=0;i<6;i++)snap(.35+i*.08,.25);setTimeout(()=>{d.remove();wet=1;pad.material.color.set(myCL().c);ui()},1100)};
 function part(pos,r,c,vy,life){const m=add(ball(r),mat(c,{transparent:true,opacity:.8,roughness:.08}),head,pos.x,pos.y,pos.z);parts.push({m,v:new THREE.Vector3(rnd(-.15,.15),vy,rnd(0,.15)),t:life})}
 function rub(h,move=10){const C=myCL(),q=head.worldToLocal(h.point.clone()),now=Date.now(),m=Math.min(move,30);sp=q;wv+=rnd(-1,1)*m*.006;if(stage==0&&wet>0)play(q,m);
- if(stage==0){if(wet<=0)return ui();wet-=m*.0005;const x=h.uv.x*1024,y=(1-h.uv.y)*512,r=C.r*230,c=grime.getContext('2d');
+ if(stage==0){if(wet<=0)return ui();wet-=m*.00015;const x=h.uv.x*1024,y=(1-h.uv.y)*512,r=C.r*320,c=grime.getContext('2d');
   c.globalCompositeOperation='destination-out';blob(c,x,y,r,'#000000'+(m>3?'aa':'55'));c.globalCompositeOperation='source-over';
-  spots.forEach(o=>{if(Math.hypot(o.x-x,o.y-y)<r*.8)o.hp-=m*.022});done=spots.filter(o=>o.hp<=0).length/spots.length;
+  spots.forEach(o=>{if(Math.hypot(o.x-x,o.y-y)<r*.8)o.hp-=m*.08});done=Math.min(1,spots.filter(o=>o.hp<=0).length/spots.length/.5);
   pad.material.color.lerp(new THREE.Color(0x9a7458),done*.04);
   if(now-lastS>60){comp();lastS=now;noise(.14,rnd(1400,2600),.14+m*.004,'bandpass');if(Math.random()<.3)blip(rnd(900,1300),rnd(1500,1900),.06,.05)}
-  if(done>=.88&&!bugs.length){c.clearRect(0,0,1024,512);comp();next()}}
- else if(now-lastS>55){lastS=now;done=Math.min(1,done+.015+C.r*.04);
+  if(done>=1){bugs.forEach(b=>head.remove(b.m));bugs=[];c.clearRect(0,0,1024,512);comp();next()}}
+ else if(now-lastS>55){lastS=now;done=Math.min(1,done+.04+C.r*.08);
   if(stage==1){for(let k=0;k<3&&foam.length<170;k++){const b=add(ball(rnd(.02,.05)),mat(C.c,{transparent:true,opacity:.9,roughness:.1}),head,q.x+rnd(-.12,.12),q.y+rnd(-.12,.12),q.z+rnd(0,.03));b.scale.z=.6;foam.push(b)}
    noise(.2,rnd(500,1100),.2);snap(rnd(0,.05),.22);blip(rnd(350,600),rnd(700,1100),.07,.06)}
   else{for(let k=0;k<4;k++)part(q.clone().add(new THREE.Vector3(rnd(-.08,.08),rnd(0,.15),.06)),rnd(.008,.02),0xbfe8ff,rnd(-.6,0),.8);
