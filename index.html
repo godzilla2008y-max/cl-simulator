@@ -57,9 +57,9 @@ button.on{background:var(--acc);color:#fff}
 #tools button{white-space:pre-line;line-height:1.7;border-radius:16px;font-size:12px}
 #tools button.on,#card button{background:linear-gradient(135deg,#d4577a,#8a6bd1);color:#fff;box-shadow:0 6px 16px #8a3b8a66}
 #zone{background:linear-gradient(90deg,#8ee6b0,#2fb673)}#needle{border-radius:4px;box-shadow:0 0 10px #e5484d}
-#warn{display:none;top:38%;z-index:15;text-align:center;border:2px solid #f2a93b}#warn button{display:block;margin:8px auto 0;background:#f2a93b;color:#2b1b00}
+#warn{display:none;top:calc(112px + env(safe-area-inset-top));left:24px;right:24px;z-index:15;padding:6px 10px;font-size:13px;line-height:30px;border:2px solid #f2a93b;border-radius:14px}#warn button{float:right;margin-left:8px;padding:6px 10px;background:#f2a93b;color:#2b1b00}
 #prep.on{background:linear-gradient(135deg,#4fb6e8,#8a6bd1);color:#fff}
-#talk{display:none;top:calc(100px + env(safe-area-inset-top));left:40px;right:40px;z-index:12;text-align:center;font-size:14px;pointer-events:none}#stat{white-space:pre-line}
+#talk{display:none;top:calc(112px + env(safe-area-inset-top));left:40px;right:40px;z-index:12;text-align:center;font-size:12px;padding:5px 8px;opacity:.85;pointer-events:none}#stat{white-space:pre-line}
 .scene{width:100%;display:block;border-radius:26px;box-shadow:0 18px 44px #7a3b5a45;margin-bottom:-6px}.tw{animation:tw 2s infinite alternate}@keyframes tw{to{opacity:.2}}@media(prefers-reduced-motion:reduce){.tw{animation:none}}
 .hero{min-height:0}.hero h2{width:auto}#ui .grid{grid-template-columns:repeat(3,1fr)}#ui button.wide{display:block;width:100%;margin-top:8px;text-align:left}
 #pick{display:none;grid-template-columns:1fr 1fr;gap:6px;max-height:34vh;overflow:auto}#pick b{grid-column:1/-1;text-align:center}#pick button{text-align:left}#pick button:disabled{opacity:.45}#pick i{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:6px;border:1px solid #888}
@@ -298,8 +298,8 @@ function next(){snap(0,.6);blip(880,1320,.18,.12);done=0;
  const C=myCL();foam.forEach(f=>head.remove(f));foam=[];clean=1;scrub=null;skin.roughness=.5;S.coin+=C.coin;S.xp+=10;save();hud();fly('✨ +'+C.coin+' 🪙');ui();say(L('หน้าสะอาดแล้ว! เริ่มบีบสิวได้','All clean! Time to squeeze'))}
 function cleanRig(){if(scrub==null||!sp)return;rig.visible=true;rig.position.copy(sp);rig.lookAt(head.localToWorld(sp.clone().multiplyScalar(2)));
  const a=Date.now()/110;hands.forEach((h,i)=>{h.visible=stage==1||!i;h.position.set(stage==1?(i?-.14:.14)+Math.cos(a)*.04:0,stage==1?Math.sin(a)*.04:0,.05)});loop.visible=lancet.visible=bud.visible=false;pad.visible=stage==0}
-function warn(k,msg){const w=$('warn');w.innerHTML=`<b>⚠️ ${msg}</b><button>${L('ใช้','Use')} ${L(...TOOL[k])}</button>`;w.style.display='block';navigator.vibrate&&navigator.vibrate([30,40,30]);blip(330,220,.2,.2);
- w.querySelector('button').onclick=()=>{$('tools').children[Object.keys(TOOL).indexOf(k)].click();w.style.display='none'};clearTimeout(w.t);w.t=setTimeout(()=>w.style.display='none',3500)}
+function warn(k,msg){const w=$('warn');w.innerHTML=`<b>⚠️ ${msg}</b><button>${L('ใช้','Use')} ${L(...TOOL[k])}</button>`;w.style.display='block';$('talk').style.display='none';navigator.vibrate&&navigator.vibrate([30,40,30]);blip(330,220,.2,.2);
+ w.querySelector('button').onclick=()=>{$('tools').children[Object.keys(TOOL).indexOf(k)].click();w.style.display='none'};clearTimeout(w.t);w.t=setTimeout(()=>w.style.display='none',2000)}
 function lance(p){if(act&&act.t>Date.now())return;act={p,k:'needle',s:Date.now(),t:Date.now()+900};blip(200,500,.4,.08);
  setTimeout(()=>{p.open=p.tip.visible=true;p.sk=-.7;p.sv=0;snap(0,1);blip(1800,500,.05,.3);noise(.35,3500,.25,'highpass',.04);for(let i=0;i<5;i++)snap(.1+i*.07,.3-i*.04);navigator.vibrate&&navigator.vibrate(25);fly(L('ติ๊ก! ✨','Tick! ✨'));say(L('เปิดหัวแล้ว ใช้นิ้วบีบ','Opened. Now use fingers'))},450)}
 
