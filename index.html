@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>CL Simulator - Ss1</title>
+<meta name="claude:search" content="CL Simulator - Ss1 is a skin clinic simulator game in Thai. Players squeeze different kinds of pimples on a 3D face with tools, earn coins, upgrade equipment and name their clinic.">
+<style>
+:root{--ui:#ffffffe8;--ink:#20343a;--acc:#0f8b8d;--soft:#dcefee}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--ui:#162529ee;--ink:#e8f4f3;--soft:#27434a}}
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,sans-serif;background:#9fc7c5;color:var(--ink)}
+canvas{display:block;touch-action:none}
+.bar{position:fixed;left:8px;right:8px;background:var(--ui);border-radius:16px;padding:8px}
+#top{top:calc(8px + env(safe-area-inset-top))}
+#bot{bottom:calc(8px + env(safe-area-inset-bottom))}
+.row{display:flex;gap:6px;align-items:center;justify-content:space-between}
+input{flex:1;min-width:0;border:0;background:none;color:var(--ink);font:700 18px system-ui}
+button{border:0;border-radius:12px;padding:9px;background:var(--soft);color:var(--ink);font:600 13px system-ui;cursor:pointer}
+#tools button{flex:1}
+button.on{background:var(--acc);color:#fff}
+#gauge{position:relative;height:16px;border-radius:8px;background:var(--soft);overflow:hidden;margin:6px 0}
+#gauge i,#gauge b{position:absolute;top:0;bottom:0}
+#zone{background:#4cc38a}
+#needle{width:5px;background:#e5484d}
+#msg{text-align:center;font-size:14px;margin:4px}
+#ui{position:fixed;inset:0;z-index:20;overflow:auto;--bg:#f7f1ed;--card:#fff;--tx:#49362f;--mut:#8d6f64;--ln:#eddfd5;background:var(--bg);color:var(--tx);padding:calc(16px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom))}
+@media(prefers-color-scheme:dark){#ui{--bg:#211a18;--card:#332926;--tx:#f5ebe6;--mut:#c4a99d;--ln:#4b3b35}}
+#ui[hidden],.page{display:none}.page.active{display:block}.wrap{max-width:560px;margin:auto}
+#ui h1{margin:2px 0;font:700 28px Georgia,serif}#ui small{color:var(--mut)}
+#ui button{background:var(--card);color:var(--tx);border:1px solid var(--ln);padding:14px;border-radius:16px;font-size:14px}
+#ui button:active{transform:scale(.98)}#ui button:disabled{opacity:.45}
+#ui button:focus-visible{outline:3px solid #c28b70}
+.hero{margin:14px 0;padding:24px;min-height:220px;border-radius:24px;color:#fff;background:linear-gradient(100deg,#49342bee,#49342b33),url('clinic-interior.jpg') center/cover,#b98a76}
+.hero h2{font:400 28px/1.35 Georgia,serif;margin:0 0 18px}#ui .hero button{background:#d9aa88;color:#2f211c;border:0;font-weight:700}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid button{text-align:left;font-size:15px}
+.card{background:var(--card);border-radius:18px;padding:16px;margin:10px 0}
+.track{height:9px;background:var(--ln);border-radius:9px;overflow:hidden;margin:8px 0}.track i{display:block;height:100%;background:#c28b70}
+#ui label{display:block;margin:10px 0 4px;font-size:13px}
+#ui select,#ui input{width:100%;padding:11px;border-radius:10px;border:1px solid var(--ln);background:var(--bg);color:var(--tx);font-size:15px;user-select:text;-webkit-user-select:text;accent-color:#b47d68}
+#shopList button,#clinicBuy button{display:block;width:100%;margin-top:8px;text-align:left}
+#ui{background:radial-gradient(circle at 80% 0,#e9a99055,transparent 45%),radial-gradient(circle at 0 60%,#7fc4bd44,transparent 40%),var(--bg)}
+#ui .card,#ui .grid button{box-shadow:0 8px 24px #6b3f3018}#ui .grid button{text-align:center;padding:18px 8px;font-size:30px}#ui .grid b{font-size:14px}
+.hero{box-shadow:0 16px 40px #6b3f3050;background:radial-gradient(circle at 88% 35%,#ffe3cf 0 40px,#ffffff30 41px 70px,transparent 71px),linear-gradient(120deg,#4a2c3a,#b9706a 70%,#e3ab8c)}
+#info{flex-wrap:wrap}#card{display:none;position:fixed;inset:0;z-index:30;background:#0009;place-items:center;padding:24px;text-align:center}
+#card>div{background:var(--ui);border-radius:24px;padding:24px;width:min(340px,100%)}#card button{background:var(--acc);color:#fff;padding:13px 28px}
+.stars{font-size:52px;color:#f2b83b}.room{flex-wrap:wrap;display:flex;justify-content:space-around;font-size:40px;padding:18px 0;border-bottom:8px solid #b98a76}.room .no{filter:grayscale(1);opacity:.2}
+.fly{position:fixed;left:50%;top:40%;z-index:25;font:800 28px system-ui;color:#fff;text-shadow:0 2px 6px #000;pointer-events:none;animation:fly 1.1s forwards}@keyframes fly{to{transform:translateY(-90px);opacity:0}}
+.logo{text-align:center;font:900 italic 34px system-ui;letter-spacing:-1px;margin:0 0 14px;background:linear-gradient(90deg,#d4577a,#e8925f,#8a6bd1);-webkit-background-clip:text;background-clip:text;color:transparent}
+.logo span{display:inline-block;margin-left:8px;padding:3px 10px;border-radius:20px;font-size:14px;vertical-align:middle;background:linear-gradient(120deg,#d4577a,#8a6bd1);color:#fff;-webkit-text-fill-color:#fff}
+.hero{position:relative;overflow:hidden;background:radial-gradient(circle at 90% 10%,#ffd9c488,transparent 50%),linear-gradient(135deg,#45285a,#a94f7a 60%,#ee9d7c)}
+.hero svg{position:absolute;right:4px;bottom:8px;width:36%}.hero h2{width:65%}
+#ui .hero button{background:linear-gradient(120deg,#ffe3b0,#ffb98f);border-radius:30px;padding:14px 24px;box-shadow:0 8px 20px #0004}
+#ui .card,#ui .grid button{border:1px solid #ffffff55;background:color-mix(in srgb,var(--card) 82%,transparent);backdrop-filter:blur(12px);border-radius:22px}
+.track i,#ui .track i{background:linear-gradient(90deg,#e8925f,#d4577a,#8a6bd1)}
+.bar{backdrop-filter:blur(14px);border:1px solid #ffffff66;box-shadow:0 10px 30px #2a1a3a40;border-radius:22px}
+#tools button{white-space:pre-line;line-height:1.7;border-radius:16px;font-size:12px}
+#tools button.on,#card button{background:linear-gradient(135deg,#d4577a,#8a6bd1);color:#fff;box-shadow:0 6px 16px #8a3b8a66}
+#zone{background:linear-gradient(90deg,#8ee6b0,#2fb673)}#needle{border-radius:4px;box-shadow:0 0 10px #e5484d}
+#warn{display:none;top:38%;z-index:15;text-align:center;border:2px solid #f2a93b}#warn button{display:block;margin:8px auto 0;background:#f2a93b;color:#2b1b00}
+#prep.on{background:linear-gradient(135deg,#4fb6e8,#8a6bd1);color:#fff}
+#talk{display:none;top:calc(100px + env(safe-area-inset-top));left:40px;right:40px;z-index:12;text-align:center;font-size:14px;pointer-events:none}#stat{white-space:pre-line}
+.scene{width:100%;display:block;border-radius:26px;box-shadow:0 18px 44px #7a3b5a45;margin-bottom:-6px}.tw{animation:tw 2s infinite alternate}@keyframes tw{to{opacity:.2}}@media(prefers-reduced-motion:reduce){.tw{animation:none}}
+.hero{min-height:0}.hero h2{width:auto}#ui .grid{grid-template-columns:repeat(3,1fr)}#ui button.wide{display:block;width:100%;margin-top:8px;text-align:left}
+#pick{display:none;grid-template-columns:1fr 1fr;gap:6px;max-height:34vh;overflow:auto}#pick b{grid-column:1/-1;text-align:center}#pick button{text-align:left}#pick button:disabled{opacity:.45}#pick i{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:6px;border:1px solid #888}
+.dip{position:fixed;inset:0;z-index:28;display:grid;place-items:center;background:#0007}.dip .pad{animation:dip 1.1s ease-in-out}@keyframes dip{45%,70%{transform:translateY(40px)}}
+#adm{display:none;position:fixed;inset:0;z-index:40;background:#000a;place-items:center;padding:20px}#adm>div{background:var(--ui);border-radius:20px;padding:16px;width:min(360px,100%);max-height:85vh;overflow:auto;display:grid;gap:6px}#adm input,#adm textarea{width:100%;padding:8px;border-radius:8px;border:1px solid #888;background:var(--soft);color:var(--ink);font-size:14px;user-select:text;-webkit-user-select:text}
+#admFab{position:fixed;right:8px;top:42%;z-index:25;font-size:22px;background:var(--ui);box-shadow:0 4px 14px #0004}
+</style>
+</head>
+<body>
+<div class="bar" id="top">
+ <div class="row"><b id="title"></b><button onclick="showPage('lobby')" data-en="☰ Lobby">☰ ล็อบบี้</button></div>
+ <div id="stat" style="font-size:13px"></div>
+</div>
+<div class="bar" id="bot">
+ <div id="msg"></div>
+ <div id="pick"></div>
+ <button id="prep" style="display:none;width:100%;padding:14px"></button>
+ <div id="gauge"><i id="zone"></i><b id="needle"></b></div>
+ <div class="row" id="tools"></div>
+</div>
+<div id="card"></div>
+<div id="talk" class="bar"></div>
+<div id="warn" class="bar"></div>
+<div id="ui"><div class="wrap">
+<section class="page active" id="lobby">
+<div class="logo">CL Simulator<span>Ss1</span></div>
+<div class="row"><div><small data-en="Welcome to">ยินดีต้อนรับสู่</small><h1 id="lobbyName"></h1></div><div class="card">🪙 <b id="coins"></b></div></div>
+<svg class="scene" viewBox="0 0 360 190" role="img" aria-label="clinic"><defs><linearGradient id="w" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffe3e8"/><stop offset="1" stop-color="#f5c6cf"/></linearGradient><linearGradient id="k" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#8ecbf0"/><stop offset="1" stop-color="#ffe2c2"/></linearGradient></defs><rect width="360" height="190" fill="url(#w)"/><rect y="150" width="360" height="40" fill="#b98274"/><path d="M26 130V55a42 42 0 0 1 84 0V130Z" fill="url(#k)" stroke="#fff" stroke-width="6"/><path d="M68 16V130M26 80H110" stroke="#fff" stroke-width="3"/><rect x="260" y="76" width="76" height="6" fill="#a96f62"/><rect x="268" y="52" width="11" height="24" rx="4" fill="#f28ba8"/><rect x="285" y="58" width="11" height="18" rx="4" fill="#8fd0c0"/><rect x="302" y="48" width="11" height="28" rx="4" fill="#ffd27d"/><rect x="319" y="56" width="11" height="20" rx="4" fill="#b49be8"/><path d="M205 0V42" stroke="#c99a52" stroke-width="3"/><path d="M180 66q25-44 50 0Z" fill="#e8b86a"/><path d="M180 68h50l30 80H150Z" fill="#fff6c8" opacity=".35"/><rect x="128" y="126" width="170" height="24" rx="12" fill="#fff"/><rect x="132" y="112" width="44" height="20" rx="10" fill="#f7a8b8"/><circle cx="158" cy="108" r="16" fill="#f2c4a8"/><path d="M142 106q3-22 26-13l-4 9Z" fill="#5a3428"/><path d="M150 109q4 3 8 0m4 0q4 3 8 0" stroke="#5a3428" stroke-width="1.5" fill="none"/><path d="M172 126q50-24 120 0Z" fill="#c9b6f0"/><path d="M144 150v18M284 150v18" stroke="#8a5a50" stroke-width="6"/><g fill="#4f9d78"><ellipse cx="330" cy="128" rx="9" ry="28"/><ellipse cx="315" cy="138" rx="8" ry="20" transform="rotate(-35 315 138)"/><ellipse cx="345" cy="138" rx="8" ry="20" transform="rotate(35 345 138)"/></g><path d="M314 150h32l-5 28h-22Z" fill="#d9775f"/><path class="tw" fill="#fff" d="M128 30l4 12 12 4-12 4-4 12-4-12-12-4 12-4zM245 100l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/></svg>
+<div class="hero"><h2 data-en="Beauty care, your way">สร้างความงาม<br>ในแบบของคุณ</h2><button onclick="showPage('game')" data-en="▶ Start treating">▶ เริ่มให้บริการ</button></div>
+<div class="card row" id="info"></div>
+<div class="grid"><button onclick="showPage('clinic')">🏥<br><b data-en="My clinic">คลินิกของฉัน</b></button><button onclick="showPage('shopPage')">🛍️<br><b data-en="Tool shop">ร้านอุปกรณ์</b></button><button onclick="showPage('book')">📒<br><b data-en="Customers">สมุดลูกค้า</b></button><button onclick="showPage('staffPage')">💁<br><b data-en="Staff">พนักงาน</b></button><button onclick="showPage('achPage')">🏆<br><b data-en="Awards">ความสำเร็จ</b></button><button onclick="showPage('repPage')">📊<br><b data-en="Reports">รายงาน</b></button><button onclick="showPage('settings')">⚙️<br><b data-en="Settings">ตั้งค่าเกม</b></button></div>
+<div class="card"><b data-en="🎯 Daily mission: finish 3 customers (+100 coins)">🎯 ภารกิจวันนี้: ดูแลลูกค้า 3 คน (+100 เหรียญ)</b><div class="track"><i id="mBar"></i></div><small id="mText"></small></div>
+</section><section class="page" id="clinic"><button onclick="showPage('lobby')" data-en="← Back">← กลับ</button><h1 data-en="My clinic">คลินิกของฉัน</h1><div class="card"><label for="name" data-en="Clinic name">ชื่อคลินิก</label><input id="name" maxlength="24"><div id="clinicBuy"></div></div></section><section class="page" id="shopPage"><button onclick="showPage('lobby')" data-en="← Back">← กลับ</button><h1 data-en="Tool shop">ร้านอุปกรณ์</h1><div id="shopList"></div></section><section class="page" id="book"><button onclick="showPage('lobby')" data-en="← Back">← กลับ</button><h1 data-en="Customers">สมุดลูกค้า</h1><div id="bookList"></div></section><section class="page" id="staffPage"><button onclick="showPage('lobby')" data-en="← Back">← กลับ</button><h1 data-en="Staff">พนักงาน</h1><div id="staffList"></div></section>
+<section class="page" id="achPage"><button onclick="showPage('lobby')" data-en="← Back">← กลับ</button><h1 data-en="Achievements">ความสำเร็จ</h1><div id="achList"></div></section>
+<section class="page" id="repPage"><button onclick="showPage('lobby')" data-en="← Back">← กลับ</button><h1 data-en="Reports">รายงานการเงิน</h1><div id="repList"></div></section>
+<section class="page" id="settings"><button onclick="showPage('lobby')" data-en="← Back">← กลับ</button><h1 data-en="Settings">ตั้งค่าเกม</h1><div class="card"><label for="graphics" data-en="Graphics">คุณภาพกราฟิก</label><select id="graphics"><option value="low" data-en="Low">ต่ำ</option><option value="medium" data-en="Medium">กลาง</option><option value="high" data-en="High">สูง</option></select><label for="resolution" data-en="Resolution">ความละเอียด</label><select id="resolution"><option value="auto" data-en="Auto">อัตโนมัติ</option><option value="720">720p</option><option value="1080">1080p</option></select><label for="effects" data-en="Visual effects">เอฟเฟกต์ภาพ</label><select id="effects"><option value="on" data-en="On">เปิด</option><option value="off" data-en="Off">ปิด</option></select><label for="language" data-en="Language">ภาษา</label><select id="language"><option value="th">ไทย</option><option value="en">English</option></select></div><div class="card"><label for="music" data-en="Music">เสียงเพลง</label><input type="range" id="music" min="0" max="100" value="40"><label for="asmr" data-en="ASMR">เสียง ASMR</label><input type="range" id="asmr" min="0" max="100" value="85"><label for="effect" data-en="Effects">เสียงเอฟเฟกต์</label><input type="range" id="effect" min="0" max="100" value="80"></div><button id="wipeSave" data-en="Reset game (tap twice)">รีเซ็ตเกม (แตะ 2 ครั้ง)</button> <button id="reset" data-en="Restore defaults">คืนค่าเริ่มต้น</button><p><small data-en="Saved automatically">บันทึกอัตโนมัติ</small></p></section></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=id=>document.getElementById(id), rnd=(a,b)=>a+Math.random()*(b-a);
+let S={name:'คลินิกของฉัน',coin:100,xp:0,lv:1,clinic:1,n:0,t:{finger:1,loop:1,needle:1,swab:1}};
+try{Object.assign(S,JSON.parse(localStorage.getItem('pm3d')))}catch(e){}
+const save=()=>{try{localStorage.setItem('pm3d',JSON.stringify(S))}catch(e){}};
+const L=(a,b)=>cfg.language=='en'?b:a;
+const TOOL={finger:['🧤 นิ้วบีบ','🧤 Fingers'],loop:['➰ ห่วงกด','➰ Extractor'],needle:['🪡 เข็มเจาะ','🪡 Lancet'],swab:['☁️ สำลี','☁️ Cotton']};
+const TYPE={
+ black:{n:['สิวหัวดำ','Blackhead'],r:.045,tool:'loop',dome:0xc98a70,head:0x2b1d18,pus:0x8a7448,coin:10},
+ white:{n:['สิวหัวขาว','Whitehead'],r:.055,tool:'finger',dome:0xd98e7c,head:0xfff6e0,pus:0xfff1cf,coin:14},
+ pus:{n:['สิวหนอง','Pustule'],r:.078,tool:'finger',dome:0xc9554e,head:0xf4da7a,pus:0xefd776,coin:22},
+ cyst:{n:['สิวซีสต์ (เจาะก่อน)','Cyst'],r:.11,tool:'finger',dome:0xb04048,head:0xe8c98a,pus:0xe3bd72,coin:40}};
+
+const R=new THREE.WebGLRenderer({antialias:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2));R.setSize(innerWidth,innerHeight);
+R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.15;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;document.body.prepend(R.domElement);
+const scene=new THREE.Scene();scene.background=(()=>{const c=document.createElement('canvas');c.width=512;c.height=1024;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,1024);
+ g.addColorStop(0,'#f6d9d2');g.addColorStop(.5,'#b9a3bd');g.addColorStop(1,'#3f4a6b');x.fillStyle=g;x.fillRect(0,0,512,1024);
+ for(let i=0;i<45;i++){const px=Math.random()*512,py=Math.random()*1024,r=8+Math.random()*50,b=x.createRadialGradient(px,py,0,px,py,r);b.addColorStop(0,'#ffffff55');b.addColorStop(.8,'#ffffff20');b.addColorStop(1,'#ffffff00');x.fillStyle=b;x.fillRect(px-r,py-r,r*2,r*2)}
+ const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t})();
+const cam=new THREE.PerspectiveCamera(35,innerWidth/innerHeight,.1,50);
+scene.add(new THREE.HemisphereLight(0xfff4ee,0x54656a,.75));
+const sun=new THREE.DirectionalLight(0xffffff,.65);sun.position.set(-2,2,3);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.bias=-.002;scene.add(sun);const rim=new THREE.DirectionalLight(0x9fd0ff,.5);rim.position.set(3,1,-1);scene.add(rim);
+const head=new THREE.Group();scene.add(head);
+const mat=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:new THREE.Color(c).convertSRGBToLinear(),roughness:.5},o));
+function add(g,m,p=head,x=0,y=0,z=0){const o=new THREE.Mesh(g,m);o.position.set(x,y,z);p.add(o);return o}
+const ball=r=>new THREE.SphereGeometry(r,24,16);
+
+// ผิวพร้อมรูขุมขน
+const cv=document.createElement('canvas');cv.width=1024;cv.height=512;
+const tex=new THREE.CanvasTexture(cv);tex.encoding=THREE.sRGBEncoding;
+function paintSkin(base){const c=cv.getContext('2d');c.fillStyle=base;c.fillRect(0,0,1024,512);
+ for(let i=0;i<14000;i++){c.fillStyle=['#8a453522','#ffe8d822','#c4504018'][i%3];c.beginPath();c.arc(rnd(0,1024),rnd(0,512),rnd(.5,2.2),0,7);c.fill()}
+ for(const[x,y]of[[190,285],[322,285]]){const r=c.createRadialGradient(x,y,0,x,y,55);r.addColorStop(0,'#d9605038');r.addColorStop(1,'#d9605000');c.fillStyle=r;c.fillRect(x-55,y-55,110,110)}
+ tex.needsUpdate=true}
+const skin=new THREE.MeshPhysicalMaterial({map:tex,bumpMap:tex,bumpScale:.007,roughness:.5,clearcoat:.18,clearcoatRoughness:.4});
+const G=(x,y,cx,cy,sx,sy)=>Math.exp(-(((x-cx)/sx)**2+((y-cy)/sy)**2));
+function surf(v){let{x,y,z}=v;const t=y<0?1-.32*y*y:1;
+ if(z>0)z=z*.9+.24*G(x,y,0,-.1,.09,.13)+.09*G(x,y,0,.07,.07,.2)-.07*(G(x,y,.3,.16,.15,.1)+G(x,y,-.3,.16,.15,.1))+.07*G(x,y,0,-.75,.2,.12);else z*=.9;
+ return new THREE.Vector3(x*.86*t,y*1.15,z*t)}
+const hg=new THREE.SphereGeometry(1,128,128),P=hg.attributes.position,tv=new THREE.Vector3();
+for(let i=0;i<P.count;i++){const q=surf(tv.fromBufferAttribute(P,i));P.setXYZ(i,q.x,q.y,q.z)}
+hg.computeVertexNormals();
+const face=add(hg,skin);face.receiveShadow=true;face.updateMatrixWorld();
+const ray=new THREE.Raycaster();
+const onFace=(x,y)=>{head.rotation.set(0,0,0);head.updateMatrixWorld(true);ray.set(new THREE.Vector3(x,y,5),new THREE.Vector3(0,0,-1));return ray.intersectObject(face)[0]};
+function arc(x,y,r,a,rot,c,w){const h=onFace(x,y);const o=add(new THREE.TorusGeometry(r,w,8,24,a),mat(c),head,x,y,h.point.z+.012);o.rotation.z=rot}
+const irisM=mat(0x5a3418,{roughness:.1}),eyes=[];
+function eye(s){const e=new THREE.Group();e.position.set(s*.3,.165,onFace(s*.3,.165).point.z-.022);head.add(e);eyes.push(e);
+ add(ball(1),mat(0xf6f1ee,{roughness:.15}),e).scale.set(.125,.066,.05);
+ add(ball(.048),irisM,e,0,0,.042).scale.z=.35;add(ball(.022),mat(0x070404,{roughness:.05}),e,0,0,.055).scale.z=.3;
+ add(ball(.009),new THREE.MeshBasicMaterial({color:0xffffff}),e,.018,.018,.066);
+ const lid=add(new THREE.TorusGeometry(.128,.014,8,32,2.7),mat(0x2a1812),e,0,0,.038);lid.rotation.z=.22;lid.scale.y=.58;
+ const low=add(new THREE.TorusGeometry(.122,.006,8,32,2.4),mat(0xa8675a),e,0,0,.032);low.rotation.z=Math.PI+.37;low.scale.y=.55}
+for(const s of[-1,1]){
+ eye(s);
+ arc(s*.3,.15,.2,1.4,.87,0x4a2f22,.022);
+ add(ball(.17),skin,head,s*.82,0,-.05).scale.set(.45,1,.65);
+}
+const lip=mat(0xb8605f,{roughness:.35});
+[[-.485,.035],[-.55,.048]].forEach(([y,h])=>{const q=onFace(0,y);add(ball(1),lip,head,0,y,q.point.z-.025).scale.set(.2,h,.06)});
+const hair=add(new THREE.SphereGeometry(1.04,48,24,0,Math.PI*2,0,1.15),mat(0x2e201b,{roughness:.8}),head,0,.03,-.08);hair.scale.set(.9,1.16,.96);const extra=new THREE.Group();head.add(extra);
+add(new THREE.TorusGeometry(.75,.09,12,64),mat(0xf4f6f5,{roughness:1}),head,0,.76,-.04).rotation.x=Math.PI/2-.12;
+add(new THREE.CylinderGeometry(.38,.42,.8,32),skin,head,0,-1.25,-.2);
+add(ball(1),mat(0xf4f6f5,{roughness:1}),head,0,-1.95,-.25).scale.set(1.5,.55,.8);
+
+add(ball(1),mat(0xf3e9ee,{roughness:1}),head,0,-.25,-1.25).scale.set(1.75,1.6,.45);
+
+// เสียง ASMR สังเคราะห์
+let ac;
+const DEF={graphics:'medium',resolution:'auto',effects:'on',language:'th',music:40,asmr:85,effect:80};
+let cfg={...DEF};try{Object.assign(cfg,JSON.parse(localStorage.getItem('dermClinicSettings')))}catch(e){}
+const vol=k=>cfg[k]/100;
+let bus;
+function out(){if(!bus){bus=ac.createDynamicsCompressor();const m=ac.createGain();m.gain.value=.6;bus.connect(m);m.connect(ac.destination)}return bus}
+function noise(d,f,v,type='lowpass',delay=0){if(!ac||!vol('asmr'))return;const n=ac.sampleRate*d|0,b=ac.createBuffer(1,n,ac.sampleRate),a=b.getChannelData(0);
+ for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*Math.sin(Math.PI*i/n)**2*(1-i/n);
+ const src=ac.createBufferSource(),q=ac.createBiquadFilter(),g=ac.createGain();src.buffer=b;q.type=type;q.frequency.value=f;q.Q.value=1.5;g.gain.value=v*vol('asmr');src.connect(q);q.connect(g);g.connect(out());src.start(ac.currentTime+delay)}
+function blip(f0,f1,d,v,delay=0){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+delay;
+ o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+d);
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v*vol('asmr')+.0002,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+ o.connect(g);g.connect(out());o.start(t);o.stop(t+d+.02)}
+const snap=(delay,v)=>{noise(.012,rnd(2200,4200),v,'bandpass',delay);blip(rnd(700,1300),rnd(250,450),.035,v*.25,delay)}; // เปาะแปะ
+function popSound(){snap(0,.9);blip(240,760,.07,.35,.015);blip(520,130,.14,.22,.07);noise(.22,900,.3,'lowpass',.05);
+ for(let i=0;i<7;i++)snap(.12+i*.055+rnd(0,.03),.45-i*.05);
+ [1047,1319,1568].forEach((f,i)=>{const e=vol('effect');if(e)blip(f,f,.25,.05*e,.45+i*.08)})}
+
+const GL=[{th:'ถุงมือไนไตรล์ฟ้า',en:'Blue nitrile',price:0,c:0x3d8fc4,z:0,p:1},{th:'ถุงมือชมพูนุ่ม',en:'Soft pink',price:250,c:0xf08ab0,z:2,p:.85},{th:'ถุงมือดำโปร',en:'Black pro',price:700,c:0x25262b,z:5,p:.7},{th:'ถุงมือทองคำ',en:'Gold',price:2000,c:0xd9a93c,z:9,p:.5}];
+let lastOuch=0;
+function ouch(){if(Date.now()-lastOuch<1700)return;lastOuch=Date.now();const text=['โอ๊ย!','โอ้ยย เจ็บอะ','เบา ๆ หน่อยค่ะ','อูยย แสบจัง','ซี๊ด เจ็บ ๆ'][rnd(0,5)|0];talk('😣 '+text);
+ const v=vol('effect');if(!v)return;blip(520,300,.22,.1);
+ try{const u=new SpeechSynthesisUtterance(text);u.lang='th-TH';u.volume=v;u.pitch=[1.4,1.2,.8,.9,1.5][(cust.n||0)%5];u.rate=1.1;const th=speechSynthesis.getVoices().find(x=>x.lang.startsWith('th'));if(th)u.voice=th;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+
+// สิว
+let list=[],drops=[],tool='finger',cur=null,press=0,pain=0,clock=0;
+const say=t=>$('msg').textContent=t;
+function makePimple(key,x,y){
+ const T=TYPE[key],dx=x/.86/(y<0?1-.32*(y/1.15)**2:1),dy=y/1.15,d=new THREE.Vector3(dx,dy,Math.sqrt(Math.max(.05,1-dx*dx-dy*dy))).normalize();
+ head.rotation.set(0,0,0);head.updateMatrixWorld(true);
+ const g=new THREE.Group();g.position.copy(surf(d));g.lookAt(g.position.clone().add(d));head.add(g);g.updateMatrixWorld();
+ const a=new THREE.Vector3(0,1,0).cross(d).normalize(),b=d.clone().cross(a),base=[],hs=[],uv=[],col=[],idx=[],N=28;
+ const tint=new THREE.Color(T.dome).convertSRGBToLinear().lerp(new THREE.Color(1,1,1),.25);
+ for(let i=0;i<=10;i++)for(let j=0;j<=N;j++){const q=i/10,an=j/N*Math.PI*2,v=d.clone().addScaledVector(a,Math.cos(an)*q*T.r*2).addScaledVector(b,Math.sin(an)*q*T.r*2).normalize();
+  base.push(g.worldToLocal(surf(v).addScaledVector(v,.003)));hs.push(T.r*.6*Math.exp(-((q*2.6)**2)));
+  uv.push((Math.atan2(v.z,-v.x)/(Math.PI*2)+1)%1,1-Math.acos(v.y)/Math.PI);
+  const c=new THREE.Color(1,1,1).lerp(tint,Math.exp(-((q*2)**2)));col.push(c.r,c.g,c.b);
+  if(i<10&&j<N){const k=i*(N+1)+j,m=k+N+1;idx.push(k,m,m+1,k,m+1,k+1)}}
+ const geo=new THREE.BufferGeometry();geo.setIndex(idx);
+ geo.setAttribute('position',new THREE.Float32BufferAttribute(base.length*3,3));
+ geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));geo.setAttribute('color',new THREE.Float32BufferAttribute(col,3));
+ const m=skin.clone();m.vertexColors=true;m.polygonOffset=true;m.polygonOffsetFactor=-2;m.roughness=.35;
+ const dome=add(geo,m,g),tip=add(ball(T.r*(key=='black'?.2:.28)),mat(T.head,{roughness:.2}),g);tip.scale.z=.45;tip.visible=key!='cyst';
+ const p={key,T,g,dome,tip,prog:0,n:0,pus:[],done:false,open:key!='cyst'};
+ p.swell=k=>{const A=geo.attributes.position;base.forEach((v,i)=>A.setXYZ(i,v.x,v.y,v.z+hs[i]*(1+k)));A.needsUpdate=true;geo.computeVertexNormals();geo.computeBoundingSphere();tip.position.z=T.r*.6*(1+k)};
+ p.swell(0);g.traverse(o=>o.userData.p=p);list.push(p)}
+function newPatient(){
+ list.forEach(p=>head.remove(p.g));list=[];
+ paintSkin(arrive().tone);hud();
+ const keys=['black','white','pus','cyst'].slice(0,Math.min(4,S.lv+2));
+ const spots=[[-.45,-.08],[.45,-.12],[-.22,.55],[.25,.5],[0,.4],[-.38,-.45],[.4,-.42],[0,-.78],[-.55,.2],[.56,.18],[.02,-.08]].sort(()=>Math.random()-.5);
+ for(let i=0;i<Math.min(11,4+S.lv+(cust.sk==1?2:0));i++)makePimple(keys[i<keys.length?i:rnd(0,keys.length)|0],...spots[i]);
+ t0=Date.now();startClean()}
+
+// ล้างหน้า
+const CL=[{th:'เจลล้างหน้าพื้นฐาน',en:'Basic gel',price:0,r:.14,c:0xffffff,coin:10,z:0},{th:'โฟมชาเขียว',en:'Green tea foam',price:150,r:.19,c:0xcdf0c8,coin:20,z:2},{th:'คลีนซิ่งออยล์',en:'Cleansing oil',price:400,r:.25,c:0xffe9a0,coin:35,z:4},{th:'คลีนเซอร์ทองคำ',en:'Gold cleanser',price:900,r:.33,c:0xffd36b,coin:60,z:7},{th:'ไมเซลลาร์กุหลาบ',en:'Rose micellar water',price:1500,r:.38,c:0xffc0d0,coin:85,z:8},{th:'ออกซิเจนคลีนเซอร์',en:'Oxygen cleanser',price:2400,r:.45,c:0xbfe6ff,coin:120,z:10}];
+let clean=0,scrub=null,sp=null,lastS=0,stage=0,wet=0,done=0,spots=[],foam=[],parts=[],wx=0,wv=0;
+const myCL=()=>{S.cls=S.cls||[0];return CL[S.cl||0]};
+const base=document.createElement('canvas'),grime=document.createElement('canvas');base.width=grime.width=1024;base.height=grime.height=512;
+const comp=()=>{const c=cv.getContext('2d');c.drawImage(base,0,0);c.drawImage(grime,0,0);tex.needsUpdate=true};
+function blob(c,x,y,r,col){const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,col);g.addColorStop(1,col.slice(0,7)+'00');c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2)}
+let bugs=[],gems=[],flow=0,flv=0;
+const onSkin=(o,d,h)=>{o.position.copy(surf(d).addScaledVector(d,h));o.lookAt(o.position.clone().add(d))};
+const rdir=()=>new THREE.Vector3(rnd(-.55,.55),rnd(-.55,.5),1).normalize();
+function spawnPlay(){[...bugs,...gems].forEach(b=>head.remove(b.m));bugs=[];gems=[];flow=flv=0;head.rotation.set(0,0,0);head.updateMatrixWorld(true);
+ for(let i=0;i<5;i++){const m=new THREE.Group();head.add(m);add(ball(.055),mat(0x6fce4a,{roughness:.3}),m).scale.z=.7;
+  for(const x of[-.022,.022]){add(ball(.017),mat(0xffffff),m,x,.012,.038);add(ball(.008),mat(0x111111),m,x,.012,.054)}
+  const d=rdir();onSkin(m,d,.04);bugs.push({m,d,v:rdir(),hp:3})}
+ for(let i=0;i<3;i++){const m=add(new THREE.OctahedronGeometry(.05),mat(0x7fe7ff,{metalness:.5,roughness:.1,emissive:0x1a6a80})),d=rdir();onSkin(m,d,.04);m.visible=false;gems.push({m,d})}}
+function moveBugs(dt){bugs.forEach((b,i)=>{if(Math.random()<dt)b.v=rdir();b.d.lerp(b.v,dt*.5).normalize();onSkin(b.m,b.d,.04+Math.abs(Math.sin(Date.now()/150+i))*.025)});gems.forEach(g=>g.m.rotation.y+=dt*3)}
+function play(q,m){const C=myCL();flow+=m;if(flow>(flv+1)*350){flv++;S.coin+=flv*2;fly('🔥 Flow x'+flv+' +'+flv*2);blip(500+flv*90,900+flv*140,.15,.15);hud()}
+ bugs=bugs.filter(b=>{if(b.m.position.distanceTo(q)>C.r*.7+.04)return true;b.hp-=m*.04;b.d.x+=rnd(-.04,.04);if(b.hp>0)return true;
+  head.remove(b.m);snap(0,.8);blip(900,200,.12,.25);for(let k=0;k<8;k++)part(q,.014,0x9be870,rnd(0,.9),.6);S.coin+=5;fly('🦠 +5');return false});
+ gems=gems.filter(g=>{if(g.m.position.distanceTo(q)>C.r*.7+.05)return true;if(!g.m.visible){g.m.visible=true;g.t=Date.now();blip(1400,2200,.2,.12);return true}
+  if(Date.now()-g.t<500)return true;head.remove(g.m);S.dia=(S.dia||0)+1;fly('💎 +1');[1200,1600,2100].forEach((f,i)=>blip(f,f,.18,.1,i*.07));hud();return false})}
+
+// ลูกค้า
+let cust={hurt:1};
+const NAMES=[['มายา','Maya'],['ดาว','Dao'],['เคนจิ','Kenji'],['ลีโอ','Leo'],['โซฟา','Sofia'],['ต้น','Ton'],['พลอย','Ploy'],['อามาร่า','Amara'],['บีม','Beam'],['มินตรา','Mintra']];
+const SKIN=[['ผิวธรรมดา','Normal'],['ผิวมัน','Oily'],['ผิวแห้ง','Dry'],['ผิวแพ้ง่าย','Sensitive']];
+const MOOD=[['😊','วันนี้ตื่นเต้นจัง ฝากด้วยนะคะ','So excited for today!'],['😰','กลัวเจ็บ… เบา ๆ นะ','Please be gentle…'],['😌','สบาย ๆ เลยค่ะ ขอเคลิ้มหน่อย','Make it relaxing'],['😤','รีบหน่อยนะ มีนัดต่อ','I am in a hurry']];
+function talk(t){const e=$('talk');e.textContent=t;e.style.display='block';clearTimeout(e.t);e.t=setTimeout(()=>e.style.display='none',3500)}
+function arrive(){const n=rnd(0,NAMES.length)|0,sk=rnd(0,4)|0,md=rnd(0,4)|0;S.reg=S.reg||{};
+ irisM.color.setHex([0x5a3418,0x2f1b10,0x2e6b8a,0x3d7a4a][rnd(0,4)|0]).convertSRGBToLinear();cust={n,sk,md,vip:!!S.forceVip||Math.random()<.15,hurt:(sk==3?1.5:1)*(md==1?1.3:1),tone:['#f1c4a8','#e9b596','#d79c7a','#b97c58','#8d5a3e'][rnd(0,5)|0]};
+ hair.material.color.setHex([0x2e201b,0x0f0c0c,0x7a4a26,0xc9974f,0x8b2f3a,0x4a3b8a][rnd(0,6)|0]).convertSRGBToLinear();
+ while(extra.children.length)extra.remove(extra.children[0]);const put=(x,y,z,a,b,c)=>add(ball(1),hair.material,extra,x,y,z).scale.set(a,b,c),st=rnd(0,4)|0;
+ if(st==1)put(0,1.35,-.3,.35,.3,.35);if(st==2)for(const x of[-.88,.88])put(x,-.3,-.35,.25,1,.35);if(st==3)for(const x of[-1,1])put(x,.65,-.35,.3,.35,.3);
+ setTimeout(()=>talk(MOOD[md][0]+' '+L(MOOD[md][1],MOOD[md][2])),200);return cust}
+const custLabel=()=>cust.n==null?'':`${cust.vip?'👑 VIP ':''}${L(...NAMES[cust.n])} ${MOOD[cust.md][0]} ${L(...SKIN[cust.sk])}${S.reg&&S.reg[cust.n]?' · '+L('ลูกค้าประจำ','Regular'):''}`;
+
+function startClean(){base.getContext('2d').drawImage(cv,0,0);const c=grime.getContext('2d');c.clearRect(0,0,1024,512);spots=[];
+ for(let i=0;i<42;i++){const x=150+(i%6)*42+rnd(-15,15),y=120+(i/6|0)*47+rnd(-15,15);spots.push({x,y,hp:1});blob(c,x,y,rnd(24,42),'#5a3a2299');
+  for(let k=0;k<14;k++){c.fillStyle='#3b261899';c.beginPath();c.arc(x+rnd(-25,25),y+rnd(-25,25),rnd(.6,2),0,7);c.fill()}}
+ comp();spawnPlay();foam.forEach(f=>head.remove(f));foam=[];clean=0;stage=0;wet=0;done=0;scrub=null;picked=false;pad.material.color.set(0xffffff);ui()}
+function ui(){const c=clean<1;$('tools').style.display=$('gauge').style.display=c?'none':'';const b=$('prep');b.style.display=c&&stage==0?'block':'none';
+ b.textContent='💧 '+L('จุ่มสำลีในน้ำยา','Dip cotton in solution');b.classList.toggle('on',wet<=0);pickUI(c&&stage==0);
+ if(c)say([wet>0?L('เช็ดคราบออกด้วยสำลี ','Wipe off the grime '):L('ขั้น 1/3: จุ่มสำลีก่อน ','Step 1/3: dip the cotton '),L('ขั้น 2/3: ใช้นิ้ววนฟอกโฟม ','Step 2/3: massage in foam '),L('ขั้น 3/3: ลากเพื่อล้างน้ำออก ','Step 3/3: drag to rinse ')][stage]+Math.round(done*100)+'%'+(stage==0?' · 🦠 '+bugs.length:''))}
+let picked=false;
+const BEST=[0,1,2,4];
+function pickUI(show){const p=$('pick');p.style.display=show&&!picked?'grid':'none';if(!show)return;if(!picked)$('prep').style.display='none';myCL();
+ p.innerHTML='<b>'+L('เลือกคลีนเซอร์สำหรับ','Choose a cleanser for ')+L(...SKIN[cust.sk||0])+'</b>';
+ CL.forEach((c,i)=>{const has=S.cls.includes(i),b=document.createElement('button');b.disabled=!has;
+  b.innerHTML=`<i style="background:#${c.c.toString(16).padStart(6,'0')}"></i>${L(c.th,c.en)}${BEST[cust.sk]==i?' ⭐':''}${has?'':' 🔒'}`;
+  b.onclick=()=>{S.cl=i;picked=true;snap(0,.5);if(BEST[cust.sk]==i){S.coin+=20;fly(L('เลือกเหมาะกับผิว +20','Great match +20'));hud()}save();ui()};p.append(b)})}
+$('prep').onclick=()=>{const c='#'+myCL().c.toString(16).padStart(6,'0'),d=document.createElement('div');d.className='dip';d.innerHTML=`<svg viewBox="0 0 120 120" width="190"><g class="pad"><ellipse cx="60" cy="30" rx="24" ry="11" fill="#fff" stroke="#ccd"/></g><path d="M14 66Q18 112 60 112T106 66Z" fill="#ffffffcc"/><ellipse cx="60" cy="68" rx="42" ry="11" fill="${c}" opacity=".85"/></svg>`;document.body.append(d);
+ blip(300,90,.2,.25);noise(.45,700,.4);for(let i=0;i<6;i++)snap(.35+i*.08,.25);setTimeout(()=>{d.remove();wet=1;pad.material.color.set(myCL().c);ui()},1100)};
+function part(pos,r,c,vy,life){const m=add(ball(r),mat(c,{transparent:true,opacity:.8,roughness:.08}),head,pos.x,pos.y,pos.z);parts.push({m,v:new THREE.Vector3(rnd(-.15,.15),vy,rnd(0,.15)),t:life})}
+function rub(h,move=10){const C=myCL(),q=head.worldToLocal(h.point.clone()),now=Date.now(),m=Math.min(move,30);sp=q;wv+=rnd(-1,1)*m*.006;if(stage==0&&wet>0)play(q,m);
+ if(stage==0){if(wet<=0)return ui();wet-=m*.0005;const x=h.uv.x*1024,y=(1-h.uv.y)*512,r=C.r*230,c=grime.getContext('2d');
+  c.globalCompositeOperation='destination-out';blob(c,x,y,r,'#000000'+(m>3?'aa':'55'));c.globalCompositeOperation='source-over';
+  spots.forEach(o=>{if(Math.hypot(o.x-x,o.y-y)<r*.8)o.hp-=m*.022});done=spots.filter(o=>o.hp<=0).length/spots.length;
+  pad.material.color.lerp(new THREE.Color(0x9a7458),done*.04);
+  if(now-lastS>60){comp();lastS=now;noise(.14,rnd(1400,2600),.14+m*.004,'bandpass');if(Math.random()<.3)blip(rnd(900,1300),rnd(1500,1900),.06,.05)}
+  if(done>=.88&&!bugs.length){c.clearRect(0,0,1024,512);comp();next()}}
+ else if(now-lastS>55){lastS=now;done=Math.min(1,done+.015+C.r*.04);
+  if(stage==1){for(let k=0;k<3&&foam.length<170;k++){const b=add(ball(rnd(.02,.05)),mat(C.c,{transparent:true,opacity:.9,roughness:.1}),head,q.x+rnd(-.12,.12),q.y+rnd(-.12,.12),q.z+rnd(0,.03));b.scale.z=.6;foam.push(b)}
+   noise(.2,rnd(500,1100),.2);snap(rnd(0,.05),.22);blip(rnd(350,600),rnd(700,1100),.07,.06)}
+  else{for(let k=0;k<4;k++)part(q.clone().add(new THREE.Vector3(rnd(-.08,.08),rnd(0,.15),.06)),rnd(.008,.02),0xbfe8ff,rnd(-.6,0),.8);
+   for(let k=0;k<8&&foam.length;k++){let n=foam.findIndex(f=>f.position.distanceTo(q)<.35);if(n<0)n=0;const f=foam.splice(n,1)[0];parts.push({m:f,v:new THREE.Vector3(0,rnd(-.3,0),.05),t:.7})}
+   noise(.25,rnd(2500,4000),.18);blip(rnd(600,900),rnd(250,400),.05,.05)}
+  if(done>=1)next()}
+ ui()}
+function next(){snap(0,.6);blip(880,1320,.18,.12);done=0;
+ if(++stage<3){fly('✨');return ui()}
+ const C=myCL();foam.forEach(f=>head.remove(f));foam=[];clean=1;scrub=null;skin.roughness=.5;S.coin+=C.coin;S.xp+=10;save();hud();fly('✨ +'+C.coin+' 🪙');ui();say(L('หน้าสะอาดแล้ว! เริ่มบีบสิวได้','All clean! Time to squeeze'))}
+function cleanRig(){if(scrub==null||!sp)return;rig.visible=true;rig.position.copy(sp);rig.lookAt(head.localToWorld(sp.clone().multiplyScalar(2)));
+ const a=Date.now()/110;hands.forEach((h,i)=>{h.visible=stage==1||!i;h.position.set(stage==1?(i?-.14:.14)+Math.cos(a)*.04:0,stage==1?Math.sin(a)*.04:0,.05)});loop.visible=lancet.visible=bud.visible=false;pad.visible=stage==0}
+function warn(k,msg){const w=$('warn');w.innerHTML=`<b>⚠️ ${msg}</b><button>${L('ใช้','Use')} ${L(...TOOL[k])}</button>`;w.style.display='block';navigator.vibrate&&navigator.vibrate([30,40,30]);blip(330,220,.2,.2);
+ w.querySelector('button').onclick=()=>{$('tools').children[Object.keys(TOOL).indexOf(k)].click();w.style.display='none'};clearTimeout(w.t);w.t=setTimeout(()=>w.style.display='none',3500)}
+function lance(p){if(act&&act.t>Date.now())return;act={p,k:'needle',s:Date.now(),t:Date.now()+900};blip(200,500,.4,.08);
+ setTimeout(()=>{p.open=p.tip.visible=true;p.sk=-.7;p.sv=0;snap(0,1);blip(1800,500,.05,.3);noise(.35,3500,.25,'highpass',.04);for(let i=0;i<5;i++)snap(.1+i*.07,.3-i*.04);navigator.vibrate&&navigator.vibrate(25);fly(L('ติ๊ก! ✨','Tick! ✨'));say(L('เปิดหัวแล้ว ใช้นิ้วบีบ','Opened. Now use fingers'))},450)}
+
+// มือสวมถุงมือและเครื่องมือ
+const rig=new THREE.Group();head.add(rig);
+const latex=new THREE.MeshPhysicalMaterial({color:0x3d8fc4,roughness:.38,clearcoat:.5}),steel=mat(0xe4eaee,{metalness:.85,roughness:.2}),coat=mat(0xf2f5f7,{roughness:.9});
+const V=(a)=>new THREE.Vector3(...a);
+function chain(to,pts,r0,r1,m=latex){const n=pts.length-1;pts.forEach((p,i)=>{const r=r0+(r1-r0)*i/n;add(ball(r),m,to,...p).castShadow=true;
+ if(i<n){const a=V(p),b=V(pts[i+1]),r2=r0+(r1-r0)*(i+1)/n,c=add(new THREE.CylinderGeometry(r2,r,a.distanceTo(b),20,1,true),m,to);c.position.copy(a).lerp(b,.5);c.quaternion.setFromUnitVectors(V([0,1,0]),b.sub(a).normalize());c.castShadow=true}})}
+const hands=[1,-1].map(side=>{const h=new THREE.Group();rig.add(h);h.scale.x=side;
+ chain(h,[[0,0,.035],[.08,-.04,.11],[.18,-.12,.17],[.31,-.27,.2]],.042,.07);
+ chain(h,[[.04,-.14,.05],[.16,-.28,.11],[.34,-.43,.16]],.05,.085);
+ for(let k=0;k<3;k++)chain(h,[[.36+k*.06,-.29-k*.08,.23],[.27+k*.07,-.2-k*.09,.21],[.2+k*.07,-.25-k*.09,.13]],.062-k*.006,.045-k*.005);
+ add(ball(1),latex,h,.4,-.4,.2).scale.set(.15,.19,.09);
+ chain(h,[[.44,-.47,.2],[.7,-.86,.3]],.12,.13);chain(h,[[.68,-.83,.3],[1.3,-1.7,.5]],.15,.2,coat);return h});
+const loop=new THREE.Group();rig.add(loop);
+add(new THREE.TorusGeometry(.06,.011,10,40),steel,loop);
+chain(loop,[[.06,0,0],[.22,-.02,.08]],.009,.014,steel);chain(loop,[[.22,-.02,.08],[.8,-.25,.35]],.028,.028,steel);
+const lancet=new THREE.Group();rig.add(lancet);
+add(new THREE.ConeGeometry(.016,.12,12),steel,lancet,0,0,.06).rotation.x=-Math.PI/2;chain(lancet,[[0,0,.12],[.3,-.2,.4]],.02,.028,steel);
+const bud=new THREE.Group();rig.add(bud);
+add(ball(.07),coat,bud,0,0,.06);chain(bud,[[0,0,.08],[.5,-.35,.35]],.014,.014,mat(0xd9b98a));
+const pad=add(new THREE.CylinderGeometry(.13,.13,.035,32),mat(0xffffff,{roughness:1}),rig,0,0,.03);pad.rotation.x=Math.PI/2;pad.visible=false;
+let act=null;
+function showRig(p){const a=act&&act.t>Date.now()?act:null,q=p||(a&&a.p);rig.visible=!!q;if(!q)return;rig.position.copy(q.g.position);rig.quaternion.copy(q.g.quaternion);
+ const k=p?press/100:0,use=p?tool:a.k;pad.visible=false;
+ hands.forEach((h,i)=>{h.visible=use=='finger';h.position.set((i?-1:1)*q.T.r*(1.7-.9*k),0,.01-.02*k)});
+ loop.visible=use=='loop';loop.scale.setScalar(q.T.r/.05);loop.position.z=.05-.03*k;
+ lancet.visible=use=='needle';lancet.position.z=a&&use=='needle'?.25*Math.abs(1-2*(Date.now()-a.s)/900):0;bud.visible=use=='swab';bud.position.x=Math.sin(Date.now()/60)*.04}
+
+function extrude(p){ // หนองค่อยๆ ไหลเป็นเส้น
+ const i=p.n++,r=p.T.r,a=i*.55,w=r*.02*i;
+ const b=add(ball(r*.25*(1-i/70)),mat(p.T.pus,{roughness:.2}),p.g,Math.cos(a)*w,Math.sin(a)*w-i*r*.015,r*.55+Math.sin(i/22*2.6)*r*1.6);
+ b.userData.p=p;p.pus.push(b);snap(0,.35);if(i%3==0)noise(.12,rnd(400,900),.25)}
+function pop(p){p.done=true;popSound();navigator.vibrate&&navigator.vibrate(60);
+ p.tip.visible=false;p.swell(-.6);p.dome.material.color.set(0xd9a0a0);combo=p.hurt?0:combo+1;
+ for(let i=0;i<(cfg.effects=='on'?14:0);i++){const m=add(ball(rnd(.006,.015)),mat(p.T.pus),p.g);drops.push({m,v:new THREE.Vector3(rnd(-.4,.4),rnd(-.4,.4),rnd(.2,.8)),t:.7})}
+ cur=null;say(L('ป๊อป! 💥 ใช้สำลีเช็ด','Pop! 💥 Wipe with cotton')+(combo>1?' · Combo x'+combo:''))}
+let combo=0,t0=0;
+function fly(t){const e=document.createElement('div');e.className='fly';e.textContent=t;document.body.append(e);setTimeout(()=>e.remove(),1100)}
+function wipe(p){
+ noise(.35,3000,.2,'highpass');act={p,k:'swab',t:Date.now()+450};
+ p.g.visible=false;head.remove(p.g);list.splice(list.indexOf(p),1);
+ const c=Math.round(p.T.coin*(1+(S.clinic-1)*.25+S.own.length*.1)*(1+Math.min(combo,10)*.1)*(cust.vip?2:1)*(S.mult||1));
+ S.coin+=c;S.earn=(S.earn||0)+c;S.xp+=c;fly('+'+c+' 🪙');
+ if(S.xp>=S.lv*150){S.xp-=S.lv*150;S.lv++;fly('⭐ Level '+S.lv)}
+ if(!list.length)aftercare();save();hud()}
+let dots=[];
+function aftercare(){say(L('💧 หยดเซรั่ม: แตะจุดเรืองแสงให้ครบ','💧 Serum: tap every glowing dot'));head.rotation.set(0,0,0);head.updateMatrixWorld(true);
+ for(const[x,y]of[[0,.6],[-.45,-.1],[.45,-.1],[0,-.8],[-.3,-.5],[.3,-.5]]){const h=onFace(x,y),m=add(ball(.045),new THREE.MeshBasicMaterial({color:0x6ff0ff,transparent:true,opacity:.85}),head,x,y,h.point.z+.03);dots.push(m)}}
+function drop(m){head.remove(m);dots.splice(dots.indexOf(m),1);blip(1500,500,.12,.2);for(let i=0;i<6;i++)part(m.position,.015,0x9fe8ff,rnd(0,.6),.6);
+ if(dots.length)return;const c=grime.getContext('2d');c.fillStyle='#8fd0a8dd';c.beginPath();c.ellipse(256,265,105,165,0,0,7);c.fill();comp();noise(.6,600,.3);
+ card(`<div class="stars">🥒</div><h2>${L('มาสก์หน้า','Face mask')}</h2><p>${L('พักผิวสักครู่…','Let the skin rest…')}</p>`,L('ลอกมาสก์ออก','Peel off'),()=>{c.clearRect(0,0,1024,512);comp();noise(.7,2500,.3,'bandpass');for(let i=0;i<8;i++)snap(i*.07,.3);fly('✨');finish()})}
+
+// พนักงาน ความสำเร็จ รายงาน
+const STAFF=[['rec','💁','พนักงานต้อนรับ','Receptionist',500,60,20],['nur','🧑‍⚕️','ผู้ช่วยพยาบาล','Nurse',900,120,45],['cle','🧹','แม่บ้าน','Cleaner',400,45,15]];
+const ACH=[['เคสแรก','First case',()=>S.n>=1,50],['ดูแลครบ 10 คน','10 customers',()=>S.n>=10,200],['สะสม 50 ดาว','50 stars',()=>(S.stars||0)>=50,300],['เลเวล 5','Level 5',()=>S.lv>=5,400],['ชื่อเสียง 20','Reputation 20',()=>(S.rep||0)>=20,500],['สะสมอุปกรณ์ 6 ชิ้น','Own 6 items',()=>S.own.length>=6,600],['ภารกิจสัปดาห์: 20 เคส','Weekly: 20 cases',()=>S.week&&S.n-S.week.n>=20,800]];
+function daily(){const d=new Date().toDateString(),w=Math.floor((Date.now()/864e5+3)/7);S.staff=S.staff||[];S.got=S.got||[];if(S.stock===undefined)S.stock=10;
+ if(!S.week||S.week.w!=w){S.week={w,n:S.n};S.got=S.got.filter(i=>i!=6)}
+ if(!S.rp||S.rp.d!=d){const t=STAFF.filter(x=>S.staff.includes(x[0]));S.rp={d,inc:t.reduce((a,x)=>a+x[5],0),exp:t.reduce((a,x)=>a+x[6],0),e0:S.earn||0};S.coin=Math.max(0,S.coin+S.rp.inc-S.rp.exp);save()}}
+function btn(to,html,off,fn){const b=document.createElement('button');b.className='wide';b.innerHTML=html;b.disabled=off;b.onclick=()=>{fn();blip(700,1200,.12,.15);save();refresh()};$(to).append(b)}
+function extras(){daily();['staffList','achList','repList'].forEach(i=>$(i).innerHTML='');
+ STAFF.forEach(([id,e,th,en,c,i,x])=>{const h=S.staff.includes(id);btn('staffList',`${e} ${L(th,en)} · ${h?'✓':c+' 🪙'}<br><small>+${i} / -${x} ${L('ต่อวัน','per day')}</small>`,h||S.coin<c,()=>{S.coin-=c;S.staff.push(id)})});
+ ACH.forEach(([th,en,ok,r],i)=>{const g=S.got.includes(i);btn('achList',`${g?'🏆':ok()?'🎁':'🔒'} ${L(th,en)} · ${g?'✓':'+'+r+' 🪙'}`,g||!ok(),()=>{S.coin+=r;S.got.push(i)})});
+ const sales=(S.earn||0)-S.rp.e0,inc=S.rp.inc+sales;
+ $('repList').innerHTML=`<div class="card">${L('รายรับวันนี้','Income today')}: ${inc} 🪙<br>${L('รายจ่าย','Expenses')}: ${S.rp.exp} 🪙<br><b>${L('กำไร','Profit')}: ${inc-S.rp.exp} 🪙</b></div><div class="card">👥 ${S.n} · ⭐ ${S.n?((S.stars||0)/S.n).toFixed(1):'-'} · 🏆 ${S.got.length}/${ACH.length}<br>📦 ${L('สต็อกสำลีและน้ำยา','Cotton & solution stock')}: ${S.stock}</div>`;
+ btn('repList',`📦 ${L('สั่งซื้อ 10 ชุด','Order 10 sets')} · 60 🪙`,S.coin<60,()=>{S.coin-=60;S.stock+=10;S.rp.exp+=60})}
+
+function finish(){daily();const short=S.stock<1;if(!short)S.stock--;const sec=(Date.now()-t0)/1000|0,st=Math.max(1,5-(pain/18|0)-(sec>180?1:0)),bonus=st*20*(cust.vip?2:1)*(short?.5:1),k=st>=5?0:st>=3?1:2;
+ const R=[['ฟินมาก มือเบาสุด ๆ จะชวนเพื่อนมา!','Amazing, I will tell my friends!'],['บริการดี หน้าใสขึ้นเลย','Good service, skin looks clear'],['เจ็บไปหน่อย ครั้งหน้าเบาลงนะ','A bit painful this time']][k];
+ mission();if(++S.day.n==3)S.coin+=100;S.coin+=bonus;S.earn=(S.earn||0)+bonus;S.stars=(S.stars||0)+st;S.rep=Math.max(0,(S.rep||0)+st-3);S.reg[cust.n]=(S.reg[cust.n]||0)+1;if(cust.vip)S.dia=(S.dia||0)+2;
+ S.hist=[{n:cust.n,st,k:R,vip:cust.vip},...(S.hist||[])].slice(0,20);S.n++;pain=0;
+ card(`<div class="stars" style="font-size:38px">${'★'.repeat(st)}${'☆'.repeat(5-st)}</div><h2>${L(...NAMES[cust.n])}</h2><p>“${L(...R)}”</p><p>+${bonus} 🪙${cust.vip?' · +2 💎':''}</p>`,L('ลูกค้าคนต่อไป','Next customer'),newPatient)}
+function card(html,btn,fn){const c=$('card');c.innerHTML='<div>'+html+'<button>'+btn+'</button></div>';c.style.display='grid';c.querySelector('button').onclick=()=>{c.style.display='none';fn&&fn()}}
+function tutorial(i=0){const a=[[ '👆',L('จุ่มสำลี เช็ดหน้า ฟอกโฟม ล้างน้ำ แล้วแตะค้างที่สิว คุมแรงให้อยู่ในแถบเขียว','Dip, wipe, foam and rinse first, then hold a pimple and stay in the green zone')],['🧰',L('สิวหัวดำใช้ห่วงกด ซีสต์ต้องเจาะด้วยเข็มก่อน','Blackheads need the extractor. Lance cysts first')],['☁️',L('บีบแล้วเช็ดด้วยสำลีเพื่อรับเหรียญ','Wipe with cotton to collect coins')],['⭐',L('เจ็บน้อยและทำเร็ว ได้ 3 ดาว','Be gentle and quick for 3 stars')]][i];
+ card(`<div class="stars">${a[0]}</div><p>${a[1]}</p><small>${i+1}/4</small>`,i<3?L('ต่อไป','Next'):L('เริ่มเลย','Start'),()=>{if(i<3)tutorial(i+1);else{S.tut=1;t0=Date.now();save()}})}
+function hud(){const n=S.name=='คลินิกของฉัน'?L(S.name,'My Clinic'):S.name;$('title').textContent=n;$('stat').textContent=`🪙 ${S.coin}  ⭐ Lv.${S.lv}  🔥 x${combo}  😣 ${pain|0}%  💎 ${S.dia||0}\n${custLabel()}`;return n}
+const ITEMS=[['lamp','🔆','โคมแว่นขยาย','Magnifier lamp',200],['auto','♨️','เครื่องนึ่งฆ่าเชื้อ','Autoclave',450],['bed','🛏️','เตียงทรีตเมนต์','Treatment bed',800],['led','💡','เครื่อง LED','LED therapy',1400],['towel','🧖','ตู้อบผ้าอุ่น','Towel warmer',300],['steam','💨','เครื่องอบไอน้ำ','Facial steamer',600],['mirror','🪞','กระจกส่องผิว','Skin mirror',1000],['scan','🖥️','เครื่องสแกนผิว AI','AI skin scanner',2000],['sofa','🛋️','โซฟารับรอง','Lounge sofa',350],['plant','🪴','ต้นไม้ประดับ','Plants',180],['fish','🐠','ตู้ปลา','Aquarium',700],['glow','🕯️','โคมอโรมา','Aroma lamp',250]];
+const ICON={finger:'🧤',loop:'<svg width="44" height="20"><circle cx="8" cy="10" r="6" fill="none" stroke="#9aa7b0" stroke-width="3"/><path d="M14 10H42" stroke="#9aa7b0" stroke-width="5"/></svg>',needle:'<svg width="44" height="20"><path d="M1 10L18 7V13Z" fill="#cfd8dd"/><rect x="18" y="6" width="25" height="8" rx="3" fill="#8b99a3"/></svg>'};
+function shop(){$('shopList').innerHTML=`<p>🪙 ${S.coin}</p>`;$('clinicBuy').innerHTML=`<div class="room">${ITEMS.map(i=>`<span class="${S.own.includes(i[0])?'':'no'}">${i[1]}</span>`).join('')}</div>`;
+ const item=(to,label,cost,off,buy)=>{const b=document.createElement('button');b.innerHTML=label+(cost?` · ${cost} 🪙`:' ✓');b.disabled=off||S.coin<cost;b.onclick=()=>{S.coin-=cost;buy();save();refresh()};$(to).append(b)};
+ for(const k in ICON){const v=S.t[k];item('shopList',`${ICON[k]} ${L(...TOOL[k]).replace(/^\S+ /,'')} Lv.${v}`,v<5?120*v:0,v>=5,()=>S.t[k]++)}
+ myCL();$('shopList').insertAdjacentHTML('beforeend','<h3>🧴 '+L('คลีนเซอร์','Cleansers')+'</h3>');
+ CL.forEach((c,i)=>{const has=S.cls.includes(i),on=(S.cl||0)==i,b=document.createElement('button');
+  b.innerHTML=`<span style="color:#${c.c.toString(16)};text-shadow:0 0 2px #000">●</span> ${L(c.th,c.en)} · ${on?L('กำลังใช้','In use'):has?L('กดเพื่อใช้','Tap to use'):c.price+' 🪙'}<br><small>${L('วงล้าง','Area')} ${'▮'.repeat(i+1)} · +${c.coin} 🪙 · ${L('โซนเขียวกว้าง','Safe zone')} +${c.z}</small>`;
+  b.disabled=on||(!has&&S.coin<c.price);b.onclick=()=>{if(!has){S.coin-=c.price;S.cls.push(i)}S.cl=i;save();refresh()};$('shopList').append(b)});
+ const x=document.createElement('button');x.textContent=`💎 5 → 🪙 200 (${S.dia||0} 💎)`;x.disabled=!(S.dia>=5);x.onclick=()=>{S.dia-=5;S.coin+=200;save();refresh()};$('shopList').append(x);
+ S.gls=S.gls||[0];$('shopList').insertAdjacentHTML('beforeend','<h3>🧤 '+L('ถุงมือ','Gloves')+'</h3>');
+ GL.forEach((g,i)=>{const has=S.gls.includes(i),on=(S.gl||0)==i,b=document.createElement('button');
+  b.innerHTML=`<span style="color:#${g.c.toString(16).padStart(6,'0')}">⬤</span> ${L(g.th,g.en)} · ${on?L('กำลังใส่','Wearing'):has?L('กดเพื่อใส่','Tap to wear'):g.price+' 🪙'}<br><small>${L('โซนเขียว','Safe zone')} +${g.z} · ${L('เจ็บน้อยลง','Less pain')} ${Math.round((1-g.p)*100)}%</small>`;
+  b.disabled=on||(!has&&S.coin<g.price);b.onclick=()=>{if(!has){S.coin-=g.price;S.gls.push(i)}S.gl=i;latex.color.setHex(g.c).convertSRGBToLinear();save();refresh()};$('shopList').append(b)});
+ ITEMS.forEach(([id,e,th,en,c])=>{const has=S.own.includes(id);item('clinicBuy',`${e} ${L(th,en)} (+10%)`,has?0:c,has,()=>S.own.push(id))});
+ item('clinicBuy',`🏥 ${L('ขยายคลินิก','Expand clinic')} Lv.${S.clinic} (+25%)`,S.clinic<5?300*S.clinic:0,S.clinic>=5,()=>S.clinic++)}
+function mission(){const d=new Date().toDateString();if(!S.day||S.day.d!=d)S.day={d,n:0}}
+const PEOPLE=[['มายา','Maya'],['ดาว','Dao'],['เคนจิ','Kenji'],['ลีโอ','Leo'],['โซฟา','Sofia'],['ต้น','Ton']];
+function refresh(){mission();S.own=S.own||[];
+ $('lobbyName').textContent=hud();$('coins').textContent=S.coin;$('name').value=S.name;
+ $('info').innerHTML=`<span>⭐ Level ${S.lv}</span><span>🌟 ${S.stars||0}</span><span>👥 ${S.n}</span><span>💰 ${S.earn||0}</span><div class="track" style="width:100%"><i style="width:${S.xp/S.lv/1.5}%"></i></div>`;
+ const m=Math.min(3,S.day.n);$('mBar').style.width=m/3*100+'%';$('mText').textContent=`${m} / 3`;
+ $('bookList').innerHTML=`<div class="card">🏆 ${L('ชื่อเสียง','Reputation')} ${S.rep||0}</div>`+((S.hist||[]).map(h=>`<div class="card">${h.vip?'👑 ':''}<b>${L(...NAMES[h.n])}</b> <span style="color:#f2b83b">${'★'.repeat(h.st)}</span><br><small>${L(...h.k)}</small></div>`).join('')||`<div class="card">${L('ยังไม่มีประวัติ','No visits yet')}</div>`);
+ extras();[...$('tools').children].forEach((b,i)=>b.textContent=L(...Object.values(TOOL)[i]).replace(' ','\n'));shop()}
+function showPage(id){if(cur&&!cur.done){cur.sk=cur.k||0;cur.sv=0;wv+=.3}scrub=null;cur=null;press=0;ptr.clear();$('ui').hidden=id=='game';
+ if(id=="game"){t0=Date.now();ui();if(!S.tut)tutorial()}
+ if(id!='game'){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==id));refresh();$('ui').scrollTop=0}}
+$('name').oninput=e=>{S.name=e.target.value.trim()||'คลินิกของฉัน';save()};
+function apply(){const cap={low:1,medium:1.5,high:2}[cfg.graphics]||1.5;
+ let pr=Math.min(devicePixelRatio,cap);if(cfg.resolution!='auto')pr=Math.min(pr,cfg.resolution/Math.min(innerWidth,innerHeight));
+ R.setPixelRatio(pr);R.setSize(innerWidth,innerHeight);
+ document.querySelectorAll('[data-en]').forEach(e=>{e.dataset.th=e.dataset.th||e.innerHTML;e.innerHTML=cfg.language=='en'?e.dataset.en:e.dataset.th})}
+for(const k in DEF){$(k).value=cfg[k];$(k).oninput=e=>{cfg[k]=e.target.value;try{localStorage.setItem('dermClinicSettings',JSON.stringify(cfg))}catch(x){}apply();refresh()}}
+let armed=0;$('wipeSave').onclick=()=>{if(Date.now()-armed<3000){try{localStorage.removeItem('pm3d')}catch(e){}location.reload()}armed=Date.now()};
+$('reset').onclick=()=>{for(const k in DEF){$(k).value=DEF[k];$(k).oninput({target:$(k)})}};
+addEventListener('pointerdown',()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}});
+let note=0;setInterval(()=>{if(!ac||document.hidden||!vol('music'))return;const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();
+ o.frequency.value=[262,330,392,494,440,392,330,294][note++%8];g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(.07*vol('music'),t+.4);g.gain.linearRampToValueAtTime(0,t+2);
+ o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+2)},1200);
+for(const k in TOOL){const b=document.createElement('button');b.textContent=TOOL[k];b.className=k==tool?'on':'';b.onclick=()=>{tool=k;[...$('tools').children].forEach(x=>x.className=x==b?'on':'')};$('tools').append(b)}
+
+// ควบคุม: ลากเพื่อหมุน, สองนิ้ว/ล้อเมาส์เพื่อซูม
+let ptr=new Map(),zoom=1,rx=0,ry=0;
+const el=R.domElement;
+el.onpointerdown=e=>{el.setPointerCapture(e.pointerId);
+ ptr.set(e.pointerId,[e.clientX,e.clientY]);if(ptr.size>1){cur=null;return}
+ ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},cam);
+ const h=ray.intersectObjects([face,...list.map(p=>p.g)],true)[0],p=h&&h.object.userData.p;
+ if(dots.length){const d=ray.intersectObjects(dots)[0];if(d)drop(d.object);return}
+ if(clean<1){if(h){scrub=e.pointerId;rub(h)}return}
+ if(!p)return;
+ const bad=(a,b)=>{pain=Math.min(100,pain+6);combo=0;say(L(a,b));hud()};
+ if(tool=='swab'){p.done?wipe(p):bad('ต้องบีบให้ออกก่อน','Squeeze it first');return}
+ if(p.done){say(L('ใช้สำลีเช็ด','Use cotton'));return}
+ if(tool=='needle'){if(p.open)return bad('สิวนี้ไม่ต้องเจาะ','No lancing needed');lance(p);return}
+ if(!p.open)return warn('needle',L('สิวซีสต์ ต้องใช้เข็มเจาะก่อนนะ','This cyst needs the lancet first')),bad('ซีสต์ต้องใช้เข็มเจาะก่อน','Lance the cyst first');
+ if(tool!=p.T.tool)return warn(p.T.tool,L(p.T.n[0]+' ต้องใช้อันนี้นะ',p.T.n[1]+' needs this tool')),bad('ต้องใช้ '+TOOL[p.T.tool][0],'Use '+TOOL[p.T.tool][1]);
+ cur=p;say(L(...p.T.n))};
+el.onpointermove=e=>{const o=ptr.get(e.pointerId);if(!o)return;const n=[e.clientX,e.clientY];
+ if(scrub===e.pointerId&&ptr.size<2){ray.setFromCamera({x:n[0]/innerWidth*2-1,y:1-n[1]/innerHeight*2},cam);const h=ray.intersectObject(face)[0];if(h)rub(h,Math.hypot(n[0]-o[0],n[1]-o[1]));ptr.set(e.pointerId,n);return}
+ if(ptr.size==2){const q=[...ptr].find(a=>a[0]!=e.pointerId)[1],d=a=>Math.hypot(a[0]-q[0],a[1]-q[1]);zoom=Math.min(2.2,Math.max(.7,zoom*d(n)/(d(o)||1)))}
+ else if(!cur){ry=Math.max(-1,Math.min(1,ry+(n[0]-o[0])*.008));rx=Math.max(-.6,Math.min(.6,rx+(n[1]-o[1])*.006))}
+ ptr.set(e.pointerId,n)};
+el.onpointerup=el.onpointercancel=e=>{ptr.delete(e.pointerId);scrub=null;flow=flv=0;if(cur&&!cur.done)cur.swell(0);cur=null};
+el.onwheel=e=>zoom=Math.min(2.2,Math.max(.7,zoom-e.deltaY*.001));
+onresize=()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();apply()};
+
+const look=new THREE.Vector3(),goal=new THREE.Vector3(),camPos=new THREE.Vector3(0,0,6);
+let last=0;
+function tick(ms){requestAnimationFrame(tick);
+ const dt=Math.min(.05,(ms-last)/1000);last=ms;
+ if(!$('ui').hidden)return;
+ const lv=cur?S.t[tool]:1,max=72+lv*4+myCL().z+GL[S.gl||0].z;
+ press=Math.max(0,Math.min(100,press+dt*(cur?(press<45?65:22):-110)));
+ $('zone').style.cssText=`left:45%;width:${max-45}%`;$('needle').style.left=press+'%';
+ wv+=(-90*wx-8*wv)*dt;wx+=wv*dt;head.rotation.set(rx+wx*.5,ry+wx,0);
+ list.forEach(p=>{if(p!==cur&&p.sk!==undefined){p.sv+=(-400*p.sk-9*p.sv)*dt;p.sk+=p.sv*dt;p.swell(p.sk);if(Math.abs(p.sk)+Math.abs(p.sv)<.03){p.swell(0);delete p.sk}}});
+ moveBugs(dt);eyes.forEach(e=>e.scale.y=Date.now()%3800<130?.15:1);parts=parts.filter(o=>{o.t-=dt;o.v.y-=2.5*dt;o.m.position.addScaledVector(o.v,dt);if(o.t>0)return true;head.remove(o.m);return false});
+ if(cur){const p=cur,k=press/100;
+  p.swell(p.k=k*.8);delete p.sk;
+  clock+=dt;if(clock>.16){clock=0;noise(.15,280+press*7,.22);if(Math.random()<.5)snap(rnd(0,.1),.15+press*.002)}
+  if(press>max){pain=Math.min(100,pain+dt*30*cust.hurt*(S.god?0:GL[S.gl||0].p));ouch();p.hurt=true;combo=0;say(L('แรงเกินไป! ปล่อยก่อน 😣','Too hard! Let go 😣'));hud()}
+  if(press>=45&&press<=max){p.prog+=dt*(.3+.08*lv);while(p.n<p.prog*22&&p.n<22)extrude(p);if(p.prog>=1)pop(p)}}
+ 
+ drops=drops.filter(d=>{d.t-=dt;d.v.z-=dt*1.5;d.m.position.addScaledVector(d.v,dt);if(d.t>0)return true;d.m.parent&&d.m.parent.remove(d.m);return false});
+ showRig(cur);cleanRig();
+ const dist=Math.max(6,3.6/cam.aspect)/zoom;
+ const foc=cur||(act&&act.k=='needle'&&act.t>Date.now()&&act.p);
+ if(foc){head.updateMatrixWorld();foc.g.getWorldPosition(goal);look.lerp(goal,.08);camPos.lerp(goal.clone().add(new THREE.Vector3(.15,-.25,1.7)),.08)}
+ else{look.lerp(goal.set(0,-.1,0),.08);camPos.lerp(goal.set(0,0,dist),.08)}
+ cam.position.copy(camPos);cam.lookAt(look);R.render(scene,cam)}
+S.own=S.own||[];latex.color.setHex(GL[S.gl||0].c).convertSRGBToLinear();newPatient();apply();refresh();requestAnimationFrame(tick);
+</script>
+</body>
+</html>
